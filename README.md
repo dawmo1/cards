@@ -10,6 +10,8 @@
 ![Mobile](https://img.shields.io/badge/mobile-friendly-5aa9ff?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-c99a3b?style=flat-square)
 
+### [▶ Play now](https://dawmo1.github.io/cards/)
+
 <img src="docs/lobby.jpg" alt="Midnight Card Club lobby" width="860">
 
 </div>
@@ -77,7 +79,7 @@
 No build, no install, no dependencies. Open `index.html` in a browser:
 
 ```bash
-git clone <this-repo> && cd midnight-card-club
+git clone https://github.com/dawmo1/cards && cd cards
 open index.html          # macOS (or double-click the file)
 ```
 
@@ -101,7 +103,7 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 ## 🗂 Project structure
 
 ```
-midnight-card-club/
+cards/
 ├── index.html          # app shell + lobby
 ├── css/style.css       # theme, cards, chips, tables
 ├── js/
