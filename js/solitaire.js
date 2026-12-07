@@ -6,6 +6,9 @@
   let root, board, els = {}, slotEls = {}, S, history = [];
   let L = {};
   let drawCount = CG.store.get('sol.draw', 1);
+  let vegas = CG.store.get('sol.vegas', false);
+  const VEGAS_COST = 52, VEGAS_PER_CARD = 5;
+  let vegasCredited = 0;
   let seconds = 0, timerId = null, started = false, won = false;
   let drag = null;
   let autoRunning = false;
@@ -18,9 +21,12 @@
         <div class="stats">
           <span>⏱ <b data-k="time">0:00</b></span>
           <span>Moves <b data-k="moves">0</b></span>
-          <span>Score <b data-k="score">0</b></span>
+          <span><span data-k="scorelbl">Score</span> <b data-k="score">0</b></span>
         </div>
         <div class="actions">
+          <div class="seg" role="group" aria-label="Game mode">
+            <button data-mode="classic">Classic</button><button data-mode="vegas" title="Pay 52 chips, win 5 per card on the foundations">Vegas 💰</button>
+          </div>
           <div class="seg" role="group" aria-label="Draw mode">
             <button data-draw="1">Draw 1</button><button data-draw="3">Draw 3</button>
           </div>
@@ -36,6 +42,16 @@
       b.addEventListener('click', () => {
         drawCount = +b.dataset.draw;
         CG.store.set('sol.draw', drawCount);
+        syncDrawSeg();
+        newGame();
+      })
+    );
+    section.querySelectorAll('[data-mode]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const v = b.dataset.mode === 'vegas';
+        if (v === vegas) return;
+        vegas = v;
+        CG.store.set('sol.vegas', vegas);
         syncDrawSeg();
         newGame();
       })
@@ -75,6 +91,7 @@
 
   function syncDrawSeg() {
     root.querySelectorAll('[data-draw]').forEach((b) => b.classList.toggle('on', +b.dataset.draw === drawCount));
+    root.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('on', (b.dataset.mode === 'vegas') === vegas));
   }
 
   function enter() {
@@ -97,6 +114,15 @@
     board.querySelector('canvas.cascade')?.remove();
     Object.values(els).forEach((e) => e.remove());
     els = {};
+    if (vegas) {
+      if (!CG.wager('solitaire', VEGAS_COST)) {
+        CG.toast('Vegas mode costs 52 chips — switching to Classic');
+        vegas = false;
+        CG.store.set('sol.vegas', false);
+        syncDrawSeg();
+      } else CG.toast('Vegas: paid 52 · earn 5 chips per card on the foundations');
+    }
+    vegasCredited = 0;
     const deck = CG.shuffle(CG.newDeck());
     S = { stock: [], waste: [], found: [[], [], [], []], tab: [[], [], [], [], [], [], []], moves: 0, score: 0 };
     for (let i = 0; i < 7; i++)
@@ -222,6 +248,7 @@
       void board.offsetWidth;
       Object.values(els).forEach((e) => (e.style.transition = ''));
     }
+    settleVegas();
     updateStats();
     root.querySelector('[data-a=auto]').hidden = !(canAutoFinish() && !won);
   }
@@ -541,7 +568,7 @@
     ov.className = 'overlay';
     ov.innerHTML = `<div class="modal">
       <h2>You Won!</h2>
-      <div class="sub">${isBest ? '🏆 New best time!' : 'Beautifully played.'}${bonus ? ` Time bonus +${CG.fmt(bonus)}` : ''}</div>
+      <div class="sub">${vegas ? `💰 Vegas payout ${CG.fmt(vegasCredited)} chips (+${CG.fmt(vegasCredited - VEGAS_COST)})<br>` : ''}${isBest ? '🏆 New best time!' : 'Beautifully played.'}${bonus ? ` Time bonus +${CG.fmt(bonus)}` : ''}</div>
       <div class="grid3">
         <div><small>Time</small><b>${fmtTime(seconds)}</b></div>
         <div><small>Moves</small><b>${S.moves}</b></div>
@@ -651,7 +678,28 @@
     if (!root || !S) return;
     root.querySelector('[data-k=time]').textContent = fmtTime(seconds);
     root.querySelector('[data-k=moves]').textContent = S.moves;
-    root.querySelector('[data-k=score]').textContent = CG.fmt(S.score);
+    if (vegas) {
+      const net = vegasCredited - VEGAS_COST;
+      root.querySelector('[data-k=scorelbl]').textContent = 'Vegas';
+      const el = root.querySelector('[data-k=score]');
+      el.textContent = (net >= 0 ? '+' : '−') + CG.fmt(Math.abs(net));
+      el.style.color = net >= 0 ? 'var(--good)' : 'var(--bad)';
+    } else {
+      root.querySelector('[data-k=scorelbl]').textContent = 'Score';
+      root.querySelector('[data-k=score]').style.color = '';
+      root.querySelector('[data-k=score]').textContent = CG.fmt(S.score);
+    }
+  }
+
+  /** In Vegas mode the foundations are worth chips — pay (or claw back) the difference. */
+  function settleVegas() {
+    if (!vegas || !S) return;
+    const target = S.found.reduce((a, p) => a + p.length, 0) * VEGAS_PER_CARD;
+    const diff = target - vegasCredited;
+    if (!diff) return;
+    vegasCredited = target;
+    if (diff > 0) CG.win('solitaire', diff, 0, { quiet: true });
+    else CG.bank.add(diff);
   }
 
   function onKey(e) {
@@ -676,6 +724,7 @@
     stat() {
       const b = CG.store.get('sol.best', null);
       const w = CG.store.get('sol.wins', 0);
+      if (vegas) return `Vegas mode · <b>5 chips</b> per card`;
       return b ? `Best <b>${fmtTime(b.time)}</b> · Wins <b>${w}</b>` : `Klondike · <b>Draw 1 or 3</b>`;
     },
     // used by automated tests

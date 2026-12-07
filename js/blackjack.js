@@ -235,7 +235,7 @@
     if (shoe.length < DECKS * 52 * 0.25) newShoe();
     lastBet = bet;
     CG.store.set('bj.last', lastBet);
-    CG.bank.add(-bet);
+    if (!CG.wager('blackjack', bet)) return (busy = false);
     phase = 'play';
     hands = [{ cards: [], bet, done: false }];
     active = 0;
@@ -301,7 +301,7 @@
     const h = hands[active];
     if (phase !== 'play' || busy || !h || h.done || h.cards.length !== 2 || CG.bank.get() < h.bet) return;
     busy = true;
-    CG.bank.add(-h.bet);
+    CG.wager('blackjack', h.bet);
     h.bet *= 2;
     h.doubled = true;
     CG.sfx.play('chip');
@@ -320,7 +320,7 @@
     if (phase !== 'play' || busy || !h || h.cards.length !== 2) return;
     if (cardVal(h.cards[0]) !== cardVal(h.cards[1]) || CG.bank.get() < h.bet || hands.length >= 4) return;
     busy = true;
-    CG.bank.add(-h.bet);
+    CG.wager('blackjack', h.bet);
     CG.sfx.play('chip');
     const moved = h.cards.pop();
     const nh = { cards: [moved], bet: h.bet, done: false, split: true };
@@ -416,7 +416,7 @@
       if (kind === 'bj') stats.bj++;
     });
     CG.store.set('bj.stats', stats);
-    if (paidTotal) CG.bank.add(paidTotal);
+    if (paidTotal) CG.win('blackjack', paidTotal, hands.reduce((a, h) => a + h.bet, 0));
     if (naturals) {
       CG.sfx.play('big');
       CG.confetti(120);

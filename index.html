@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Midnight Card Club — Solitaire · Blackjack · Poker</title>
-  <meta name="description" content="A beautiful, zero-install card club in your browser: Klondike Solitaire, Blackjack and Texas Hold'em against AI.">
+  <title>Midnight Card Club — Casino</title>
+  <meta name="description" content="A zero-install casino in your browser: Roulette, Blackjack, Texas Hold'em, Slots, Video Poker, Plinko and Solitaire, all sharing one wallet.">
   <meta name="theme-color" content="#0b432e">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f2c76e'/%3E%3Ctext x='50' y='74' font-size='70' text-anchor='middle' fill='%231b1405'%3E♠%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Monoton&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/casino.css">
 </head>
 <body>
   <header class="topbar">
@@ -20,7 +21,9 @@
     <span class="crumb" id="crumb"></span>
     <div class="spacer"></div>
     <button class="icon-btn" id="lobbyBtn" data-go="menu" hidden>← <span class="lbl">Lobby</span></button>
-    <div class="bank" title="Your chips (shared by Blackjack & Poker)">
+    <button class="bonus-btn" id="bonusBtn" title="Free chips every 10 minutes">🎁 <span class="lbl">…</span></button>
+    <div class="level-badge" id="levelBadge" title="Level"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.5"/><circle class="bar" cx="18" cy="18" r="15.5"/></svg><b>1</b></div>
+    <div class="bank" title="Your chips: one wallet for every game">
       <span class="chip v1000"></span><span id="bankAmt">0</span>
     </div>
     <button class="icon-btn" id="muteBtn" aria-label="Toggle sound">🔊</button>
@@ -28,27 +31,44 @@
 
   <main>
     <section class="screen active" id="screen-menu">
+      <div class="spotlights" aria-hidden="true"><i></i><i></i></div>
       <div class="floaters" aria-hidden="true"></div>
+
       <div class="hero">
-        <div class="eyebrow">Open all night · No download</div>
-        <h1>Midnight Card Club</h1>
-        <p>Three classic games, one gorgeous table. Grab your chips, pull up a chair, and play.</p>
-        <div class="suits-line">♠<span class="r">♥</span>♣<span class="r">♦</span></div>
+        <div class="marquee">
+          <div class="marquee-bulbs" aria-hidden="true"></div>
+          <div class="eyebrow">★ Casino · Open all night ★</div>
+          <h1><span class="neon">Midnight</span><span class="gold">Card Club</span></h1>
+          <p>Seven games. One wallet. Zero downloads. Pull up a chair, the tables are hot.</p>
+        </div>
       </div>
-      <div class="tiles">
-        <button class="tile" data-game="solitaire">
-          <div class="art"><div class="fan" data-fan="13h,12s,1h"></div></div>
+
+      <div class="player-panel" id="playerPanel">
+        <div class="pp-level">
+          <div class="pp-ring"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.5"/><circle class="bar" cx="18" cy="18" r="15.5"/></svg><b data-pp="level">1</b></div>
+          <div><small>Level</small><div class="pp-xp" data-pp="xp"></div></div>
+        </div>
+        <div class="pp-stat"><small>Balance</small><b data-pp="bank">0</b></div>
+        <div class="pp-stat"><small>Total wagered</small><b data-pp="wagered">0</b></div>
+        <div class="pp-stat"><small>Biggest win</small><b data-pp="biggest">0</b></div>
+        <button class="btn gold pp-bonus" data-pp="bonus">🎁 Free chips</button>
+      </div>
+
+      <div class="tiles casino-tiles">
+        <button class="tile featured" data-game="roulette">
+          <span class="badge hot">HOT</span>
+          <div class="art"><div class="mini-wheel"><i class="ball"></i></div><div class="mini-chips"><span class="chip v100"></span><span class="chip v25"></span><span class="chip v5"></span></div></div>
           <div class="body">
-            <h2>Solitaire</h2>
-            <p>Klondike, the timeless classic. Drag, drop, or just tap to auto-move.</p>
-            <div class="meta"><span class="stat" data-stat="solitaire"></span><span class="play-pill">Play ▸</span></div>
+            <h2>Roulette</h2>
+            <p>European single-zero wheel. Watch the ball skate, drop, and rattle into a pocket. Straight up pays 35 to 1.</p>
+            <div class="meta"><span class="stat" data-stat="roulette"></span><span class="play-pill">Play ▸</span></div>
           </div>
         </button>
         <button class="tile" data-game="blackjack">
           <div class="art"><div class="fan" data-fan="1s,13d,10c"></div></div>
           <div class="body">
             <h2>Blackjack</h2>
-            <p>Beat the dealer to 21. Double down, split pairs, and chase the 3:2 payout.</p>
+            <p>Beat the dealer to 21. Double, split, and chase the 3:2.</p>
             <div class="meta"><span class="stat" data-stat="blackjack"></span><span class="play-pill">Play ▸</span></div>
           </div>
         </button>
@@ -56,28 +76,73 @@
           <div class="art"><div class="fan" data-fan="1d,1c,1h"></div></div>
           <div class="body">
             <h2>Hold'em</h2>
-            <p>No-limit Texas Hold'em against three AI rivals, each with their own style.</p>
+            <p>No-limit Texas Hold'em against three AI rivals.</p>
             <div class="meta"><span class="stat" data-stat="poker"></span><span class="play-pill">Play ▸</span></div>
+          </div>
+        </button>
+        <button class="tile" data-game="slots">
+          <span class="badge new">NEW</span>
+          <div class="art"><div class="mini-reels"><div><span>🍒</span><span>7</span><span>💎</span><span>7</span></div><div><span>🔔</span><span>7</span><span>🍋</span><span>7</span></div><div><span>⭐</span><span>7</span><span>🍀</span><span>7</span></div></div></div>
+          <div class="body">
+            <h2>Midnight 7s</h2>
+            <p>10-line slot with wilds, scatters, and double-pay free spins.</p>
+            <div class="meta"><span class="stat" data-stat="slots"></span><span class="play-pill">Play ▸</span></div>
+          </div>
+        </button>
+        <button class="tile" data-game="videopoker">
+          <span class="badge new">NEW</span>
+          <div class="art"><div class="fan five" data-fan="10s,11s,12s,13s,1s"></div></div>
+          <div class="body">
+            <h2>Video Poker</h2>
+            <p>Jacks or Better, full-pay 9/6. Royal pays 4,000 coins.</p>
+            <div class="meta"><span class="stat" data-stat="videopoker"></span><span class="play-pill">Play ▸</span></div>
+          </div>
+        </button>
+        <button class="tile" data-game="plinko">
+          <span class="badge new">NEW</span>
+          <div class="art"><div class="mini-plinko"></div></div>
+          <div class="body">
+            <h2>Plinko</h2>
+            <p>Drop balls through the pegs. High risk pays up to 170×.</p>
+            <div class="meta"><span class="stat" data-stat="plinko"></span><span class="play-pill">Play ▸</span></div>
+          </div>
+        </button>
+        <button class="tile" data-game="solitaire">
+          <div class="art"><div class="fan" data-fan="13h,12s,1h"></div></div>
+          <div class="body">
+            <h2>Solitaire</h2>
+            <p>Klondike, played for fun or Vegas-style for chips.</p>
+            <div class="meta"><span class="stat" data-stat="solitaire"></span><span class="play-pill">Play ▸</span></div>
           </div>
         </button>
       </div>
       <div class="lobby-foot">
-        <span>Chips are shared between Blackjack &amp; Hold'em and saved in your browser.</span>
-        <span><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> jump to a game · <span class="kbd">Esc</span> lobby</span>
+        <span>One wallet for every game, saved in your browser. Level up as you play for chip rewards.</span>
+        <span><span class="kbd">1</span>–<span class="kbd">7</span> jump to a game · <span class="kbd">Esc</span> lobby</span>
       </div>
     </section>
     <section class="screen" id="screen-solitaire"></section>
     <section class="screen" id="screen-blackjack"></section>
     <section class="screen" id="screen-poker"></section>
+    <section class="screen" id="screen-roulette"></section>
+    <section class="screen" id="screen-slots"></section>
+    <section class="screen" id="screen-videopoker"></section>
+    <section class="screen" id="screen-plinko"></section>
   </main>
 
   <div id="toast" role="status" aria-live="polite"></div>
   <canvas id="fx"></canvas>
+  <canvas id="fx2"></canvas>
 
   <script src="js/core.js"></script>
+  <script src="js/casino.js"></script>
   <script src="js/solitaire.js"></script>
   <script src="js/blackjack.js"></script>
   <script src="js/poker.js"></script>
+  <script src="js/roulette.js"></script>
+  <script src="js/slots.js"></script>
+  <script src="js/videopoker.js"></script>
+  <script src="js/plinko.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -181,6 +181,13 @@
             this._tone(3100, 0.08, 'triangle', 0.06, 0.03);
             break;
           case 'click': this._tone(900, 0.04, 'square', 0.03); break;
+          case 'tick': this._tone(1800 + Math.random() * 600, 0.025, 'square', 0.025); break;
+          case 'peg': this._tone(600 + Math.random() * 900, 0.05, 'sine', 0.05); break;
+          case 'reel':
+            this._noise(0.06, 0.4, 900);
+            this._tone(140, 0.09, 'sine', 0.14, 0, -40);
+            break;
+          case 'ding': this._tone(1568, 0.3, 'sine', 0.1); this._tone(2093, 0.4, 'sine', 0.06, 0.08); break;
           case 'bad': this._tone(220, 0.15, 'square', 0.05, 0, -80); break;
           case 'win':
             [523, 659, 784, 1047].forEach((f, i) => this._tone(f, 0.25, 'triangle', 0.12, i * 0.09));

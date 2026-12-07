@@ -82,6 +82,8 @@
     }
   }
 
+  CG.handEval = { eval5, best, describe, enc, HAND_NAMES };
+
   /** Monte-Carlo equity of `hole` vs `nOpp` random hands. */
   function equity(hole, boardCards, nOpp, iters = 260) {
     const used = new Set([...hole, ...boardCards]);
@@ -261,12 +263,6 @@
     $('banner').textContent = text;
   }
 
-  function syncHuman() {
-    if (players[0].human) {
-      CG.bank.set(players[0].stack);
-    }
-  }
-
   function syncIdle() {
     const broke = players[0].stack < BB;
     $('ctl').hidden = false;
@@ -287,7 +283,11 @@
     p.bet += amt;
     p.total += amt;
     if (p.stack === 0) p.allIn = true;
-    if (p.human) syncHuman();
+    if (p.human) {
+      // move chips out of the shared wallet as they go into the pot
+      CG.bank.add(-amt);
+      CG.trackWager('poker', amt);
+    }
     CG.sfx.play('chip');
   }
 
@@ -625,6 +625,7 @@
       });
     }
 
+    const contrib = new Map(players.map((p) => [p, p.total]));
     players.forEach((p) => (p.total = 0));
     const msgs = [];
     for (const [p, amt] of winnings) {
@@ -634,7 +635,7 @@
       tag(p, `+${CG.fmt(amt)}`, 'win');
       msgs.push(`${p.name === 'You' ? 'You win' : p.name + ' wins'} ${CG.fmt(amt)}${hs && contenders.length > 1 ? ' with ' + describe(hs.score) : ''}`);
       if (p.human) {
-        syncHuman();
+        CG.win('poker', amt, contrib.get(p));
         stats.won++;
         stats.biggest = Math.max(stats.biggest, amt);
         if (hs && Math.floor(hs.score / 15 ** 5) >= 6) {
