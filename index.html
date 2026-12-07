@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Midnight Card Club — Solitaire · Blackjack · Poker</title>
+  <meta name="description" content="A beautiful, zero-install card club in your browser: Klondike Solitaire, Blackjack and Texas Hold'em against AI.">
+  <meta name="theme-color" content="#0b432e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f2c76e'/%3E%3Ctext x='50' y='74' font-size='70' text-anchor='middle' fill='%231b1405'%3E♠%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" data-go="menu" role="link" tabindex="0" aria-label="Back to lobby">
+      <span class="logo">♠</span><span class="title-text">Midnight Card Club</span>
+    </div>
+    <span class="crumb" id="crumb"></span>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="lobbyBtn" data-go="menu" hidden>← <span class="lbl">Lobby</span></button>
+    <div class="bank" title="Your chips (shared by Blackjack & Poker)">
+      <span class="chip v1000"></span><span id="bankAmt">0</span>
+    </div>
+    <button class="icon-btn" id="muteBtn" aria-label="Toggle sound">🔊</button>
+  </header>
+
+  <main>
+    <section class="screen active" id="screen-menu">
+      <div class="floaters" aria-hidden="true"></div>
+      <div class="hero">
+        <div class="eyebrow">Open all night · No download</div>
+        <h1>Midnight Card Club</h1>
+        <p>Three classic games, one gorgeous table. Grab your chips, pull up a chair, and play.</p>
+        <div class="suits-line">♠<span class="r">♥</span>♣<span class="r">♦</span></div>
+      </div>
+      <div class="tiles">
+        <button class="tile" data-game="solitaire">
+          <div class="art"><div class="fan" data-fan="13h,12s,1h"></div></div>
+          <div class="body">
+            <h2>Solitaire</h2>
+            <p>Klondike, the timeless classic. Drag, drop, or just tap to auto-move.</p>
+            <div class="meta"><span class="stat" data-stat="solitaire"></span><span class="play-pill">Play ▸</span></div>
+          </div>
+        </button>
+        <button class="tile" data-game="blackjack">
+          <div class="art"><div class="fan" data-fan="1s,13d,10c"></div></div>
+          <div class="body">
+            <h2>Blackjack</h2>
+            <p>Beat the dealer to 21. Double down, split pairs, and chase the 3:2 payout.</p>
+            <div class="meta"><span class="stat" data-stat="blackjack"></span><span class="play-pill">Play ▸</span></div>
+          </div>
+        </button>
+        <button class="tile" data-game="poker">
+          <div class="art"><div class="fan" data-fan="1d,1c,1h"></div></div>
+          <div class="body">
+            <h2>Hold'em</h2>
+            <p>No-limit Texas Hold'em against three AI rivals, each with their own style.</p>
+            <div class="meta"><span class="stat" data-stat="poker"></span><span class="play-pill">Play ▸</span></div>
+          </div>
+        </button>
+      </div>
+      <div class="lobby-foot">
+        <span>Chips are shared between Blackjack &amp; Hold'em and saved in your browser.</span>
+        <span><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> jump to a game · <span class="kbd">Esc</span> lobby</span>
+      </div>
+    </section>
+    <section class="screen" id="screen-solitaire"></section>
+    <section class="screen" id="screen-blackjack"></section>
+    <section class="screen" id="screen-poker"></section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <canvas id="fx"></canvas>
+
+  <script src="js/core.js"></script>
+  <script src="js/solitaire.js"></script>
+  <script src="js/blackjack.js"></script>
+  <script src="js/poker.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
